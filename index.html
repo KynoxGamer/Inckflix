@@ -1,0 +1,71 @@
+    <h1>Inckflix</h1>
+    <input type="text" placeholder="digite o nome do filme" id="nomeDofilme">
+    <input type="text" placeholder="digite o gênero do filme" id="genero">
+    <button onclick="cadastrar()">cadastrar</button>
+    <button onclick="visualizar()">Visualizar</button>
+    <div id="lista"></div>
+
+    <script>
+        let _livrosCadastrados = JSON.parse(localStorage.getItem('usuarios')) || []
+
+        function cadastrar () {
+            let nomeDofilme = document.getElementById('nomeDofilme').value
+            let genero = document.getElementById('genero').value
+            
+            let usuario = {
+                'nomeDofilme': nomeDofilme,
+                'genero': genero
+            }
+            
+            let existe = false
+            _livrosCadastrados.forEach((usuario) => {
+                if (nomeDofilme === usuario.nomeDofilme) {
+                    existe = true
+                }
+            })
+            
+            if (existe) {
+                alert('livro já existe')
+            } else {
+                _livrosCadastrados.push(usuario)
+                localStorage.setItem('livro', JSON.stringify(_livrosCadastrados))
+            }       
+        }
+
+        function visualizar() {
+            let lista = document.getElementById('lista')
+            lista.innerHTML = ''
+
+            _livrosCadastrados.forEach((usuario, i) => {
+                lista.innerHTML += `nome do livro: ${usuario.nomeDofilme} <br> nome do autor: ${usuario.genero} <br>
+                    <button onclick="deletar(${i})">
+                        deletar
+                    </button>
+                    <button onclick="editar(${i})">
+                        editar
+                    </button>
+                    <br><br>
+                `
+            });
+        }
+
+        function editar(i) {
+            let novonomeDofilme = prompt('digite o novo nome do livro', _livrosCadastrados[i].nomeDofilme)
+            let novagenero = prompt('digite a nova nome do autor', _livrosCadastrados[i].genero)
+
+            if (novonomeDofilme){
+                _livrosCadastrados[i].nomeDofilme = novonomeDofilme
+                _livrosCadastrados[i].genero = novagenero
+
+                visualizar()
+                localStorage.setItem('usuarios', JSON.stringify(_livrosCadastrados))
+            }
+        }
+
+        function deletar(i) {
+            alert('deletado com sucesso')
+            _livrosCadastrados.splice(i, 1)
+            visualizar()
+            localStorage.setItem('usuarios', JSON.stringify(_livrosCadastrados))
+        }
+    </script>
